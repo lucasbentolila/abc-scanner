@@ -1,0 +1,200 @@
+===============================================================================
+ PROMPT DE MIGRACIÓN — Proyecto "Bot Escáner ABC" de Lucas
+ Última actualización: 19-jul-2026
+===============================================================================
+ CÓMO USAR ESTE ARCHIVO
+ Pegáselo entero a la nueva IA como primer mensaje. Contiene todo lo necesario
+ para retomar el proyecto en frío, sin repetir errores que ya costaron días.
+ MANTENERLO ACTUALIZADO después de cada cambio importante.
+===============================================================================
+
+
+## 1. QUIÉN ES EL USUARIO Y QUÉ QUIERE
+
+Lucas. Opera futuros en BingX (producto "Futuros Estándar") como hobby, con
+capital chico (~20-130 USDT). Habla español rioplatense; prefiere respuestas
+concisas, directas y sin vueltas. Es esquemático: le gusta ir paso por paso y
+hacer las cosas "de la forma más correcta".
+
+Lo que quiere del bot:
+  - Que le encuentre setups ABC de calidad ("belleza") y le diga la PROBABILIDAD
+    de que se dé la corrección.
+  - Que él decida las entradas. NO quiere un bot que opere solo.
+  - Que todo esté documentado y ordenado, para poder arreglar rápido si algo
+    se rompe.
+
+IMPORTANTE — cómo trabajar con él:
+  - Valora la honestidad por encima de la confirmación. Cuando los datos
+    contradicen su intuición, hay que decírselo con los números en la mano.
+    Varias veces cambió de opinión al ver evidencia, y una vez él tuvo razón
+    y la IA se equivocó (ver punto 4).
+  - Detesta el sobreajuste. NO tunear parámetros con muestras chicas.
+  - Si algo no se puede saber, decirlo. No inventar.
+
+
+## 2. LA ESTRATEGIA (validada)
+
+El mercado se mueve en ABC escalonados. Se busca la estructura y se estima la
+probabilidad de que se dé la corrección.
+
+Setup para SHORT (para LONG, espejado):
+  O = mínimo previo · A = máximo · B = retroceso · C = máximo mayor
+  1. C tiene que SUPERAR el nivel de A.
+  2. C no puede ser más largo que A.
+  3. B no puede bajar al inicio de la onda A (B > O).
+  4. Contexto escalonado: el máximo previo a A tiene que ser menor que A.
+  5. Onda A >= 3.5% de amplitud (configurable).
+
+ENTRADA (manual, de Lucas, textual):
+  "Cuando la vela sobrepasa la línea horizontal de A, cuando hay toque de nuevo
+   sobre la misma, ahí activo el short, esperando la caída."
+  → Entra en el RETEST del nivel de A, después de que C lo cruzó.
+  → Usa un micro-ABC de grado menor para afinar la entrada (fractalidad).
+  → Riesgo asumido 0,60%, pero NO es un stop mecánico: mueve a breakeven y sale
+    a ojo. NO SIMULAR STOPS NI PnL — es el error que costó días (ver punto 4).
+
+Timeframe: 15m para los setups. (1h se calcula pero no se usa para filtrar.)
+
+
+## 3. LO QUE ESTÁ VALIDADO (estudio del 19-jul: 5.438 casos, 104 días, 119 monedas)
+
+Métrica: tras el retest de A, ¿el precio se mueve >=2% a favor en 24h?
+
+  ABC detectados .......... 68%  (movimiento mediano 3.1%)
+  Control (entradas azar) . 59%  (movimiento mediano 2.6%)
+  VENTAJA DEL ABC ......... +9 puntos, p<0.001, estable out-of-sample (67%/69%)
+
+Las DOS únicas variables predictivas (ambas monótonas):
+
+  Amplitud de A:  2-3%:63% · 3-4%:67% · 4-6%:70% · 6-9%:76% · 9-14%:84% · 14%+:95%
+  Sobre-ext. C:   <0.5%:65% · 0.5-1.5%:68% · 1.5-3%:72% · 3%+:82%
+
+El score del bot ES la probabilidad estimada x10 (amplitud 65% + sobre-ext 35%).
+Validado: score >=8 da 79% vs 66% del resto.
+
+SETUPS ÉLITE (validado con 18.187 casos, out-of-sample 85%/86%):
+  onda A >=6% + CONTRA la tendencia de fondo = 86% da la corrección (mov 5%).
+  Es el mejor grupo del estudio. El motor lo marca s["elite"]. En la web tiene
+  pestaña propia "Élite" + badge dorado, separado de todo lo demás.
+  OJO: contra-tendencia SOLA no sirve (es amplitud disfrazada). Solo la
+  COMBINACIÓN A grande + contra-tendencia es real.
+
+Ruido: el 87% de los ABC hace más de 0,60% EN CONTRA antes de arrancar.
+En los que dieron el movimiento, el ruido mediano fue 2,00% (p75: 3,73%).
+→ Por eso un stop fijo apretado muere en el chop.
+
+
+## 4. LO QUE YA SE PROBÓ Y FALLÓ — NO REPETIR
+
+  ❌ Divergencia de RSI obligatoria ...... 68% CON vs 68% SIN. Cero predicción.
+  ❌ Magnitud de la divergencia .......... 68%/68%/68% en todos los buckets.
+  ❌ Filtro de tendencia 15m+1h .......... 67% a favor vs 68% en contra. Nulo.
+  ❌ Tendencia medida en O (sin sesgo) ... 67% vs 70%. Nulo, levemente al revés.
+  ❌ Score viejo (amplitud+divergencia) .. 68% vs 68%. No ordenaba.
+  ❌ Backtest con stop mecánico 0,60% .... -0.262R. MEDÍA MAL: Lucas no opera así.
+  ❌ Ensanchar el stop (1% a 3%) ......... plano en -0.24/-0.27R. No era el stop.
+  ❌ RSI 125 (el de su curso) ............ sin divergencias usables.
+
+ERROR METODOLÓGICO QUE COSTÓ DÍAS:
+  Se backtesteó con entrada mecánica en A + stop fijo 0,60% + trailing. Daba
+  negativo SIEMPRE. El problema no era la estrategia: era que Lucas no opera
+  así. Cuando se cambió la métrica a "¿se da la corrección?" (sin stops),
+  apareció el edge real. LECCIÓN: medir lo que el usuario realmente hace.
+
+HIPÓTESIS VIVA (única sin probar):
+  La divergencia leída A LO LARGO DE LOS ESCALONES (máximo previo → A → C), que
+  es como la lee Lucas, en vez de solo entre A y C. La implementación de dos
+  puntos no sirvió; la suya podría ser otra cosa.
+
+
+## 5. ARQUITECTURA
+
+Todo en S:\bot-trading\ . Python 3.14, SOLO librerías estándar (urllib, json,
+http.server, threading...). NO se instala nada con pip. Corre en la PC de Lucas.
+
+  escaner_abc_rsi.py .... MOTOR
+      - Config arriba de todo (constantes en MAYÚSCULAS).
+      - CATEGORIAS: dict de listas curadas de monedas (la API de BingX NO expone
+        categorías; están hechas a mano replicando la interfaz).
+      - fetch_klines(): descarga velas con caché de 45s.
+      - simbolos_todos(): todos los perpetuos USDT vía API de contratos.
+      - simbolos_estandar()/filtrar_estandar(): lista blanca de Futuros Estándar
+        desde futuros_estandar.txt (la API no distingue Estándar de Perpetuo).
+      - find_pivots, rsi_wilder, ema: indicadores.
+      - abc_completos(): detección. Acepta stats= (embudo) y laxo= (no filtrar).
+      - _calidad(): score = probabilidad estimada x10.
+      - _scan_coin(): analiza una moneda, busca ABC en LAS DOS direcciones.
+      - escanear(): paralelo con 12 hilos; loguea en signals_log.csv.
+
+  servidor.py ........... APP WEB (localhost:8000)
+      - Vistas: construir_pagina (Setups), _vista_mercados, _vista_moneda,
+        _vista_control, _conclusiones.
+      - _svg_velas() / _svg_velas_form(): gráficos de velas en SVG.
+      - _MODAL_Y_JS: modal + JS compartido por todas las vistas.
+      - do_POST: /fav /balance /trade /trade_del (formularios, redirect 303).
+      - ThreadingHTTPServer (si no, un escaneo largo bloquea todo).
+      - AUTO_SCAN_MIN=30: escanea solo en segundo plano para llenar la base.
+
+  validar_estrategia.py . VALIDADOR (el único válido)
+      - Importa la lógica REAL del motor (nada de copias).
+      - Sin mirar el futuro: el pivote C recién se conoce PIVOT_WINDOW velas
+        después; la tendencia se calcula con datos de ESE momento.
+      - Grupo de control con entradas al azar.
+      - Reporta embudo (dónde muere cada candidato) y out-of-sample.
+
+
+## 6. PARÁMETROS CLAVE (escaner_abc_rsi.py)
+
+  MIN_A_MOVE_PCT = 3.5      # onda A mínima. Más alto = más calidad, menos setups
+  MIN_SCORE = 6.5           # el score ES probabilidad x10
+  MAX_C_AGE_HOURS = 72      # antigüedad máxima del ABC
+  EXIGIR_DIVERGENCIA = False    # apagado: no predice
+  USAR_FILTRO_TENDENCIA = False # apagado: no predice
+  TIMEFRAMES = ["15m"]      # solo 15m para setups
+  STOP_PCT = 0.60           # riesgo que asume Lucas (NO es un stop mecánico)
+
+
+## 7. PROTOCOLO PARA CUALQUIER CAMBIO (innegociable)
+
+Correr `python validar_estrategia.py` y exigir las 4 condiciones:
+  1. Superar el grupo de control (azar = 59%).
+  2. Ser consistente en las dos mitades out-of-sample.
+  3. Al menos 100 casos en el grupo que se afirme que funciona.
+  4. Comparar CON vs SIN el filtro: si dan igual, el filtro sobra.
+Si no cumple los 4, NO entra al bot. Sin "pero se ve bien".
+
+
+## 8. ESTADO ACTUAL Y PENDIENTES
+
+FUNCIONANDO:
+  - Escáner con probabilidad calibrada, categorías, favoritos, Futuros Estándar.
+  - Gráficos de velas reales en todas las tarjetas y detalles.
+  - Sección Control: balance, objetivo, equity, diario de trades manuales.
+  - Pestaña Conclusiones: mide las señales acumuladas con la métrica correcta.
+  - Auto-scan cada 30 min mientras el servidor esté abierto.
+
+PENDIENTES:
+  - Frontend: Lucas quiere que sea más dinámico y fluido (paleta ya es estilo
+    BingX/Binance: fondo #0B0E11, paneles #1E2329, verde #0ECB81, rojo #F6465D,
+    acento azul #2B6CFF). Falta: transiciones, quizás precios en vivo.
+  - Probar la hipótesis viva del punto 4 (divergencia sobre escalones).
+  - Lucas todavía no cargó trades reales en Control: cuando haya varios, comparar
+    su resultado real contra la probabilidad estimada.
+  - Migrar a un VPS si quiere que corra 24/7 sin su PC (hoy necesita la máquina
+    prendida).
+
+LIMITACIÓN DEL ENTORNO (importante):
+  La IA anterior tuvo el sandbox de ejecución caído durante TODO el proyecto.
+  Nunca pudo correr ni testear código: Lucas ejecutaba todo en su PC y pegaba la
+  salida. Funcionó bien, pero hay que escribir código con cuidado extra porque no
+  se puede compilar antes de entregarlo.
+
+
+## 9. DECISIONES DE RIESGO DE LUCAS (respetarlas, ya están informadas)
+
+  - Usa 10% de riesgo por trade en el desafío 20→1000, sabiendo que un Monte
+    Carlo dio alta probabilidad de fundirse. Dijo: "son solo 20 usd, no me
+    importa". Está informado, es su decisión.
+  - No quiere que el bot mida su pérdida ni ejecute órdenes.
+
+===============================================================================

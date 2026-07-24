@@ -1,0 +1,19 @@
+# =============================================================================
+#  FUTUROS ESTÁNDAR — lista blanca de monedas
+# =============================================================================
+#  La API pública de BingX NO distingue Futuros Estándar de Perpetuo, así que
+#  el bot no puede saberlo solo. Poné acá las monedas que SÍ podés operar en
+#  Futuros Estándar y el escáner va a ignorar todas las demás.
+#
+#  CÓMO LLENARLO:
+#    - Abrí BingX → Futuros Estándar → mirá el listado de pares disponibles.
+#    - Escribí uno por línea (vale "BTC" o "BTC-USDT", en mayúsculas).
+#    - También podés separarlos por comas o espacios, da igual.
+#    - Todo lo que vaya después de un # se ignora (podés dejar notas).
+#
+#  MIENTRAS ESTÉ VACÍO NO SE FILTRA NADA (el bot escanea todo, como hasta ahora).
+#  Apenas agregues la primera moneda, empieza a filtrar.
+# =============================================================================
+
+# Ejemplo (borrá el # de adelante y ajustá con tu lista real):
+# BTC, ETH, SOL, XRP, BNB, DOGE, ADA, AVAX, LINK, LTC
