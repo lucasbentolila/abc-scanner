@@ -6,9 +6,13 @@ __pycache__/
 venv/
 
 # ── Datos personales (NO subir a un repo público) ───────
-diario.json          # balance, objetivo y trades reales del usuario
-signals_log.csv      # señales acumuladas en la máquina del usuario
-dashboard.html       # salida generada, se regenera sola
+# diario.json: balance, objetivo y trades reales del usuario
+# signals_log.csv: señales acumuladas en la máquina del usuario
+diario.json
+signals_log.csv
+
+# ── Salida generada (se regenera sola) ──────────────────
+dashboard.html
 
 # ── Sistema operativo / editores ────────────────────────
 .DS_Store
