@@ -34,6 +34,14 @@ DIARIO = "diario.json"  # control personal: balance + trades manuales de Lucas
 _SCAN_CACHE = {}        # cat -> (timestamp, (armados, por_armarse, recientes, formandose))
 CACHE_SEG = 180         # reabrir una categoría escaneada hace < esto = instantáneo
 
+# Logo propio (SVG vectorial) — una onda ABC dentro de un badge, en la paleta del bot.
+_LOGO = ("<svg class='logo' viewBox='0 0 32 32' aria-hidden='true'>"
+         "<rect x='1.5' y='1.5' width='29' height='29' rx='8' fill='#161a1e' stroke='#2b6cff' stroke-width='1.5'/>"
+         "<polyline points='6,21 12,12 16,17 22,8 27,14' fill='none' stroke='#2b6cff' "
+         "stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/>"
+         "<circle cx='22' cy='8' r='2' fill='#0ecb81'/></svg>"
+         "<span class='brand-txt'>ABC <b>Scanner</b></span>")
+
 # Escaneo automático en segundo plano: mientras el servidor esté abierto, escanea
 # solo cada X minutos y va llenando signals_log.csv (la base de Conclusiones).
 # Poné 0 para desactivarlo.
@@ -235,9 +243,9 @@ def _svg_vivo(v, A, C, stop, tc, d):
         return f'<text x="{padL + plotW + 4:.1f}" y="{Y(p) + 3:.1f}" fill="{color}" font-size="10" font-weight="bold">{txt}</text>'
 
     # niveles del ABC + precio actual (línea llena, se mueve en cada refresco)
-    niveles = (hline(A, "#f0b90b", "5 3") + hline(C, "#848e9c", "2 4") + hline(stop, "#f6465d", "3 3")
+    niveles = (hline(A, "#f0b90b", "5 3") + hline(C, "#9aa4b3", "2 4") + hline(stop, "#f6465d", "3 3")
                + hline(precio, "#2b6cff", "0", 1.4))
-    labels = (lbl(A, "#f0b90b", "A") + lbl(C, "#848e9c", "C") + lbl(stop, "#f6465d", "SL")
+    labels = (lbl(A, "#f0b90b", "A") + lbl(C, "#9aa4b3", "C") + lbl(stop, "#f6465d", "SL")
               + lbl(precio, "#2b6cff", f"{precio:.6g}"))
     return (f'<svg viewBox="0 0 {W} {H}" width="100%">' + niveles + "".join(velas) + labels + "</svg>")
 
@@ -323,7 +331,7 @@ def _vista_seguir(q):
     qs = "&".join(f"{k}={quote(g(k), safe='')}" for k in ("sym", "tf", "dir", "a", "c", "stop", "tc", "p"))
     contenido = (
         "<header class='topbar'><div>"
-        f"<h1>En vivo · {nom} <span style='font-size:14px;color:#848e9c;font-weight:400'>{dtxt} · {tf}</span></h1>"
+        f"<h1>En vivo · {nom} <span style='font-size:14px;color:#9aa4b3;font-weight:400'>{dtxt} · {tf}</span></h1>"
         "<div class='upd'><i class='fa-solid fa-satellite-dish'></i> Se actualiza solo cada 10s, sin caché — dejá la pestaña abierta</div></div>"
         "<div class='actions'><a class='btn' style='background:#2b3139;color:#eaecef' href='/'>"
         "<i class='fa-solid fa-arrow-left'></i> Volver</a></div></header>"
@@ -405,7 +413,7 @@ def _svg_form(f, A, stop, tgt):
     marks = ""
     for i in range(3):
         marks += (f'<circle cx="{xs[i]}" cy="{yy(pts[i]):.1f}" r="3" fill="{dir_col}"/>'
-                  f'<text x="{xs[i]}" y="{yy(pts[i]) - 7:.1f}" fill="#848e9c" font-size="10" '
+                  f'<text x="{xs[i]}" y="{yy(pts[i]) - 7:.1f}" fill="#9aa4b3" font-size="10" '
                   f'text-anchor="middle">{names[i]}</text>')
     cont = (f'<line x1="{xs[2]}" y1="{yy(f["B"]):.1f}" x2="{W - 10}" y2="{yy(A):.1f}" '
             f'stroke="{dir_col}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.45"/>')
@@ -561,7 +569,7 @@ def _card(s, sym, tf, tend, estado, bcol):
     prob = s.get("prob", int(round(sc * 10)))
     amp = s.get("amp_pct", 0.0)
     sob = s.get("sobre", 0.0)
-    prob_col = "#0ecb81" if prob >= 75 else ("#2b6cff" if prob >= 65 else "#848e9c")
+    prob_col = "#0ecb81" if prob >= 75 else ("#5b91ff" if prob >= 65 else "#9aa4b3")
     # Badge ÉLITE (onda A ≥6% + contra-tendencia = 86% en el estudio).
     rev = ('<span class="badge badge-eli"><i class="fa-solid fa-crown"></i> ÉLITE 86%</span>'
            if s.get("elite") else '')
@@ -643,7 +651,15 @@ def _grid(lst, estado, bcol):
 
 
 def _vacio(msg):
-    return f'<div class="empty"><i class="fa-solid fa-moon"></i><p>{msg}</p></div>'
+    # Ilustración vectorial: mercado tranquilo + lupa (el bot escanea, aún no hay nada).
+    ilus = ("<svg viewBox='0 0 150 96' width='150' style='margin-bottom:8px'>"
+            "<polyline points='10,62 30,55 46,64 62,50 80,66 104,57 140,60' fill='none' "
+            "stroke='#2b3139' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>"
+            "<circle cx='100' cy='36' r='17' fill='#2b6cff' opacity='0.06'/>"
+            "<circle cx='100' cy='36' r='17' fill='none' stroke='#3a4453' stroke-width='3'/>"
+            "<line x1='112' y1='48' x2='126' y2='62' stroke='#3a4453' stroke-width='3.5' stroke-linecap='round'/>"
+            "</svg>")
+    return f'<div class="empty">{ilus}<p>{msg}</p></div>'
 
 
 def _pane(tab, titulo, sub, contenido, activo=False):
@@ -655,11 +671,11 @@ def _pane(tab, titulo, sub, contenido, activo=False):
 _EXTRA_CSS = """
 .actions{display:flex;gap:10px;align-items:center}
 .filtros{display:flex;gap:6px}
-.fbtn{background:#1e2329;border:1px solid #2b3139;color:#848e9c;padding:8px 13px;border-radius:8px;font-size:13px;cursor:pointer}
+.fbtn{background:#1e2329;border:1px solid #2b3139;color:#9aa4b3;padding:8px 13px;border-radius:8px;font-size:13px;cursor:pointer}
 .fbtn:hover{color:#eaecef}
 .fbtn.active{background:rgba(75,139,255,.12);border-color:#4b8bff;color:#4b8bff;font-weight:600}
 .cats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
-.cbtn{background:#1e2329;border:1px solid #2b3139;color:#848e9c;padding:7px 15px;border-radius:20px;font-size:13px;cursor:pointer}
+.cbtn{background:#1e2329;border:1px solid #2b3139;color:#9aa4b3;padding:7px 15px;border-radius:20px;font-size:13px;cursor:pointer}
 .cbtn:hover{color:#eaecef;border-color:#39424f}
 .cbtn.active{background:#4b8bff;border-color:#4b8bff;color:#fff;font-weight:600}
 .btn{background:#4b8bff;color:#fff;border:none;padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
@@ -667,16 +683,16 @@ _EXTRA_CSS = """
 .verdet{color:#4b8bff;font-size:12px;margin-top:10px;font-weight:600}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:center;justify-content:center}
 .mcard{background:#1e2329;border:1px solid #2a303c;border-radius:14px;padding:24px;max-width:640px;width:92%;position:relative;max-height:88vh;overflow:auto}
-.mclose{position:absolute;top:14px;right:18px;color:#848e9c;cursor:pointer;font-size:20px}
+.mclose{position:absolute;top:14px;right:18px;color:#9aa4b3;cursor:pointer;font-size:20px}
 .dtl-t{font-size:18px;margin:0 0 14px}
 .dtl-chart{background:#0b0e11;border-radius:10px;padding:10px;margin-bottom:8px}
-.dtl-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:#848e9c;margin-bottom:14px}
+.dtl-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#9aa4b3;margin-bottom:14px}
 .dtl-leg b{font-style:normal}
-.dtl-meta{color:#848e9c;font-size:13px}
-.dtl-lbl{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#848e9c;margin:16px 0 8px;display:flex;align-items:center;gap:7px}
+.dtl-meta{color:#9aa4b3;font-size:13px}
+.dtl-lbl{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#9aa4b3;margin:16px 0 8px;display:flex;align-items:center;gap:7px}
 .dtl-lbl i{color:#4b8bff}
 .dtl-tab{width:100%;font-size:13px;margin:10px 0;border-collapse:collapse}
-.dtl-tab td{padding:6px 0;border-bottom:1px solid #2b3139;color:#848e9c}
+.dtl-tab td{padding:6px 0;border-bottom:1px solid #2b3139;color:#9aa4b3}
 .dtl-tab td:last-child{text-align:right;font-weight:600;color:#eaecef}
 .dtl-guia{background:rgba(75,139,255,.08);border:1px solid rgba(75,139,255,.18);border-radius:9px;padding:13px;font-size:13px;color:#c7ccd6;line-height:1.7}
 .loading{display:none;position:fixed;inset:0;background:rgba(11,13,18,.9);z-index:60;align-items:center;justify-content:center;font-size:17px;color:#4b8bff;flex-direction:column;gap:14px}
@@ -691,11 +707,11 @@ _EXTRA_CSS = """
 .pane.active{display:block}
 .pane-h{margin:4px 0 16px}
 .pane-h h2{font-size:17px;margin:0 0 4px;font-weight:700}
-.pane-h span{font-size:12.5px;color:#848e9c}
+.pane-h span{font-size:12.5px;color:#9aa4b3}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .pill{cursor:pointer;transition:border-color .15s,background .15s}
 .pill:hover{border-color:#4b8bff;background:rgba(75,139,255,.08)}
-.pill-go{color:#4b8bff;font-size:11px;margin-left:3px}
+.pill-go{color:#5b91ff;font-size:12px;margin-left:3px}
 .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
 @media(max-width:820px){.ctrl-grid{grid-template-columns:1fr}}
 .panel{background:#1e2329;border:1px solid #2b3139;border-radius:14px;padding:18px;margin-bottom:16px}
@@ -707,22 +723,22 @@ _EXTRA_CSS = """
 .panel input:focus,.panel select:focus{outline:none;border-color:#4b8bff}
 .tform button{grid-column:1/-1}
 .bar-out{background:#0b0e11;border:1px solid #2b3139;border-radius:20px;height:14px;overflow:hidden;margin:14px 0 6px}
-.bar-in{background:linear-gradient(90deg,#4b8bff,#0ecb81);height:100%;border-radius:20px;transition:width .3s}
-.muted{color:#848e9c;font-size:12px}
+.bar-in{background:linear-gradient(90deg,#2b6cff,#0ecb81);height:100%;border-radius:20px}
+.muted{color:#9aa4b3;font-size:12px}
 .jtab{width:100%;border-collapse:collapse;font-size:13px}
-.jtab th{text-align:left;color:#848e9c;font-weight:600;padding:8px 10px;border-bottom:1px solid #2b3139;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.jtab th{text-align:left;color:#9aa4b3;font-weight:600;padding:8px 10px;border-bottom:1px solid #2b3139;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 .jtab td{padding:9px 10px;border-bottom:1px solid #252b33}
-.xdel{background:none;border:none;color:#6b7280;cursor:pointer;font-size:14px}
+.xdel{background:none;border:none;color:#a3abb8;cursor:pointer;font-size:14px}
 .xdel:hover{color:#f6465d}
 .kpi-val{font-variant-numeric:tabular-nums}
 .ctrl-grid .panel{margin-bottom:0}
 .jtab td,.dtl-tab td{font-variant-numeric:tabular-nums}
-.pane-h h2 i,.panel-h i{color:#2b6cff;margin-right:8px}
-.sect-title i,.dtl-lbl i{color:#2b6cff}
+.pane-h h2 i,.panel-h i{color:#5b91ff;margin-right:8px}
+.sect-title i,.dtl-lbl i{color:#5b91ff}
 .brand{color:#2b6cff}
 .sidebar{background:#161a1e;border-right:1px solid #2b3139}
 .nav.active{background:rgba(43,108,255,.10);color:#2b6cff}
-.btn{background:#2b6cff;color:#fff}
+.btn{background:#2560e0;color:#fff}
 .btn:hover{background:#1f5ae0}
 .fbtn.active{background:rgba(43,108,255,.12);border-color:#2b6cff;color:#2b6cff}
 .cbtn.active{background:#2b6cff;border-color:#2b6cff;color:#fff}
@@ -740,11 +756,11 @@ _EXTRA_CSS = """
 body{background:#0b0e11}
 .sidebar{overflow-y:auto;width:210px}
 .catbox{margin-top:20px;border-top:1px solid #2b3139;padding-top:14px}
-.cattit{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#5f6470;padding:0 12px 9px;font-weight:700}
-.cnav{display:flex;align-items:center;justify-content:space-between;color:#848e9c;text-decoration:none;padding:7px 12px;border-radius:7px;font-size:12.5px;cursor:pointer}
+.cattit{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#a3abb8;padding:0 12px 9px;font-weight:700}
+.cnav{display:flex;align-items:center;justify-content:space-between;color:#9aa4b3;text-decoration:none;padding:7px 12px;border-radius:7px;font-size:12.5px;cursor:pointer}
 .cnav:hover{background:#252b33;color:#eaecef}
 .cnav.active{background:rgba(43,108,255,.12);color:#2b6cff;font-weight:600}
-.cnum{font-size:10px;color:#5f6470;background:#252b33;padding:1px 6px;border-radius:8px}
+.cnum{font-size:11px;color:#a3abb8;background:#252b33;padding:1px 7px;border-radius:8px}
 .cnav.active .cnum{color:#2b6cff;background:rgba(43,108,255,.15)}
 .cchart{background:#0b0e11;border-radius:8px;padding:5px;margin:9px 0}
 .grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
@@ -757,18 +773,18 @@ body{background:#0b0e11}
 .xstar{background:none;border:none;cursor:pointer;font-size:14px;padding:2px 4px}
 .mlink{color:#eaecef;text-decoration:none;font-weight:500;min-width:110px}
 .mlink:hover{color:#2b6cff}
-.mcat{color:#5f6470;font-size:11.5px;flex:1}
+.mcat{color:#a3abb8;font-size:11.5px;flex:1}
 .mgo{color:#2b6cff;text-decoration:none;font-size:12px;opacity:0;transition:opacity .12s}
 .mrow:hover .mgo{opacity:1}
 
 /* ==================== REDISEÑO PROFESIONAL (21-jul) ==================== */
-body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{font-family:'IBM Plex Sans',-apple-system,'Segoe UI',Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .main{padding:0 30px 40px;max-width:1600px}
 
 /* Topbar fija, con blur — siempre a mano al hacer scroll */
-.topbar{position:sticky;top:0;z-index:30;background:rgba(11,14,17,.82);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);margin:0 -30px 22px;padding:16px 30px;border-bottom:1px solid #2b3139;align-items:center}
+.topbar{position:sticky;top:0;z-index:30;background:#0b0e11;margin:0 -30px 22px;padding:16px 30px;border-bottom:1px solid #2b3139;align-items:center}
 .topbar h1{font-size:19px;font-weight:600;letter-spacing:-.015em;margin:0}
-.upd{font-size:12px;color:#848e9c}
+.upd{font-size:12px;color:#9aa4b3}
 
 /* Filtros y botón */
 .fbtn{border-radius:7px;padding:7px 13px;transition:all .13s ease}
@@ -781,11 +797,11 @@ body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,system-ui,sans-serif;-w
 .kpi:hover{transform:translateY(-2px)}
 .kpi-ic{font-size:18px}
 .kpi-val{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.kpi-lbl{font-size:11.5px;color:#848e9c}
+.kpi-lbl{font-size:11.5px;color:#9aa4b3}
 
 /* Encabezado de subsección */
 .pane-h h2{font-size:16px;font-weight:600;letter-spacing:-.01em}
-.pane-h span{font-size:12.5px;color:#848e9c;line-height:1.5}
+.pane-h span{font-size:12.5px;color:#9aa4b3;line-height:1.5}
 
 /* Tarjetas: entrada suave + hover elevado, números tabulares */
 .grid{gap:16px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
@@ -794,8 +810,8 @@ body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,system-ui,sans-serif;-w
 @keyframes cardin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .sym{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .dir{font-size:11px;font-weight:600;letter-spacing:.02em}
-.tf{font-size:10.5px}
-.badge{border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.03em;padding:3px 8px}
+.tf{font-size:11px}
+.badge{border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.03em;padding:3px 8px}
 .score{font-variant-numeric:tabular-nums;font-size:13px;display:flex;align-items:center;gap:8px;margin:9px 0 4px}
 .meta,.lvls{font-variant-numeric:tabular-nums;line-height:1.55}
 .cchart{border:1px solid #2b3139}
@@ -803,11 +819,11 @@ body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,system-ui,sans-serif;-w
 .probrow{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:10px;margin:10px 0 2px}
 .probnum{grid-row:1/3;font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .probnum small{font-size:16px;font-weight:600;margin-left:1px}
-.problbl{font-size:11px;color:#848e9c;line-height:1.25;align-self:end}
+.problbl{font-size:12px;color:#9aa4b3;line-height:1.25;align-self:end}
 .probbar{grid-column:2;height:5px;background:#2b3139;border-radius:3px;overflow:hidden;margin-top:5px}
-.probbar>div{height:100%;border-radius:3px;transition:width .4s ease}
+.probbar>div{height:100%;border-radius:3px}
 /* Tooltips didácticos: pasás el mouse y te explica el número */
-.tip{position:relative;cursor:help;border-bottom:1px dotted #5f6470}
+.tip{position:relative;cursor:help;border-bottom:1px dotted #a3abb8}
 .tip::after{content:attr(data-tip);position:absolute;bottom:135%;left:50%;transform:translateX(-50%);background:#2b3139;border:1px solid #3a4453;color:#eaecef;padding:8px 11px;border-radius:8px;font-size:11.5px;font-weight:400;width:210px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .15s ease;z-index:60;box-shadow:0 8px 22px rgba(0,0,0,.45)}
 .tip:hover::after{opacity:1}
 /* Seguimiento en vivo */
@@ -819,8 +835,12 @@ body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,system-ui,sans-serif;-w
 .vivo-head>i{animation:pulso 2s ease-in-out infinite}
 .vivo-chart{background:#0b0e11;border:1px solid #2b3139;border-radius:12px;padding:10px;margin-bottom:16px}
 
+/* Logo propio */
+.brand{font-weight:400;letter-spacing:-.01em;font-size:16px;gap:10px;color:#eaecef}
+.logo{width:27px;height:27px;flex-shrink:0}
+.brand-txt{font-weight:400;color:#9aa4b3}
+.brand-txt b{color:#eaecef;font-weight:600}
 /* Sidebar más prolija */
-.brand{font-weight:600;letter-spacing:-.01em;font-size:16px}
 .nav{transition:background .12s ease,color .12s ease;border-radius:8px}
 .cnav{transition:background .1s ease,color .1s ease}
 .sidebar::-webkit-scrollbar{width:7px}
@@ -835,6 +855,12 @@ body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,system-ui,sans-serif;-w
 ::-webkit-scrollbar{width:9px;height:9px}
 ::-webkit-scrollbar-thumb{background:#2b3139;border-radius:5px}
 ::-webkit-scrollbar-thumb:hover{background:#3a4453}
+
+/* --- Correcciones de contraste (auditoría Impeccable 02-ago) --- */
+/* Azul de texto más claro: legible sobre los fondos oscuros (>= 4.5:1). */
+.verdet,.pill-go,.mlink,.mgo,.mlink:hover,.nav.active,.cnav.active,.brand{color:#5b91ff}
+/* Texto secundario un punto más grande donde era muy chico. */
+.meta,.lvls,.dtl-meta,.upd{font-size:12.5px}
 """
 
 
@@ -851,11 +877,11 @@ _MODAL_Y_JS = (
     "function cancelarScan(){if(window.stop)window.stop();"
     "document.getElementById('loading').style.display='none';}"
     "function abrir(i){var m=document.getElementById('mbody');"
-    "m.innerHTML='<div style=\"padding:30px;text-align:center;color:#848e9c\">Cargando…</div>';"
+    "m.innerHTML='<div style=\"padding:30px;text-align:center;color:#9aa4b3\">Cargando…</div>';"
     "document.getElementById('modal').style.display='flex';"
     "fetch('/detalle?id='+i).then(function(r){return r.text();}).then(function(h){m.innerHTML=h;});}"
     "function abrirForm(i){var m=document.getElementById('mbody');"
-    "m.innerHTML='<div style=\"padding:30px;text-align:center;color:#848e9c\">Cargando…</div>';"
+    "m.innerHTML='<div style=\"padding:30px;text-align:center;color:#9aa4b3\">Cargando…</div>';"
     "document.getElementById('modal').style.display='flex';"
     "fetch('/detalle_form?id='+i).then(function(r){return r.text();}).then(function(h){m.innerHTML=h;});}"
     "function cerrar(){document.getElementById('modal').style.display='none';}"
@@ -869,7 +895,7 @@ _MODAL_Y_JS = (
     "var ks=document.querySelectorAll('.kpi');"
     "for(var j=0;j<ks.length;j++)ks[j].classList.toggle('active',ks[j].dataset.tab===name);}"
     "function cargarDB(){var b=document.getElementById('db-body');"
-    "b.innerHTML='<div style=\"padding:30px;text-align:center;color:#848e9c\">Calculando…</div>';"
+    "b.innerHTML='<div style=\"padding:30px;text-align:center;color:#9aa4b3\">Calculando…</div>';"
     "fetch('/conclusiones').then(function(r){return r.text();}).then(function(h){b.innerHTML=h;});}"
     "function filtrar(dir,btn){var bs=document.querySelectorAll('.fbtn');"
     "for(var i=0;i<bs.length;i++)bs[i].classList.remove('active');btn.classList.add('active');"
@@ -956,7 +982,7 @@ def _conclusiones():
         tot_fav += f
         if n == 0:
             p2 = med = ruido = "—"
-            colr = "#848e9c"
+            colr = "#9aa4b3"
         else:
             pv = sum(1 for x in f if x >= 2.0) / n * 100
             p2 = f"{pv:.0f}%"
@@ -990,12 +1016,13 @@ def _shell(titulo, activo, contenido):
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>ABC Scanner · {titulo}</title>"
             "<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'>"
+            "<link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232b6cff'/><polyline points='6,21 12,12 16,17 22,8 27,14' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>\">"
             "<link rel='preconnect' href='https://fonts.googleapis.com'>"
             "<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>"
-            "<link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap' rel='stylesheet'>"
+            "<link href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap' rel='stylesheet'>"
             "<style>" + _ESTILO_DASH + _EXTRA_CSS + "</style></head><body><div class='app'>"
             "<aside class='sidebar'>"
-            "<div class='brand'><i class='fa-solid fa-wave-square'></i> ABC Scanner</div>"
+            f"<div class='brand'>{_LOGO}</div>"
             f"<nav>{_menu(activo)}</nav><div class='sfoot'>v4 · 15m · trailing 3R/2R</div></aside>"
             f"<main class='main'>{contenido}</main></div>" + _MODAL_Y_JS + "</body></html>")
 
@@ -1037,7 +1064,7 @@ def _vista_mercados():
         nom = s.replace("-USDT", "")
         es_fav = s in favs
         ico = "fa-solid fa-star" if es_fav else "fa-regular fa-star"
-        colr = "#f0b90b" if es_fav else "#5f6470"
+        colr = "#f0b90b" if es_fav else "#a3abb8"
         cats = " · ".join(en_cat.get(s, [])[:2]) or "—"
         return (f'<div class="mrow" data-sym="{nom}">'
                 f'<form method="post" action="/fav" style="margin:0">'
@@ -1077,12 +1104,12 @@ def _vista_moneda(sym):
     favs = set(_cargar_diario().get("favoritos", []))
     es_fav = sym in favs
     ico = "fa-solid fa-star" if es_fav else "fa-regular fa-star"
-    colr = "#f0b90b" if es_fav else "#5f6470"
+    colr = "#f0b90b" if es_fav else "#a3abb8"
 
     bloques = ""
     for lst, tit, est, col in ((armados, "Armados — entrá ahora", "ARMADO", "#0ecb81"),
                                (por_armarse, "Por armarse", "POR ARMARSE", "#f0b90b"),
-                               (recientes, "Formados", "FORMADO", "#848e9c")):
+                               (recientes, "Formados", "FORMADO", "#9aa4b3")):
         g = _grid(lst, est, col)
         if g:
             bloques += f'<div class="pane-h"><h2>{tit}</h2></div>{g}'
@@ -1251,7 +1278,7 @@ def construir_pagina(cat="Populares", force=False):
                 else _vacio("No hay recomendadas ahora. Son las de probabilidad estimada ≥ 75%: onda A bien amplia + C que se pasa del nivel de A."))
     pane_arm = _grid(armados, "ARMADO", "#0ecb81") or _vacio("Ningún setup armado para entrar ahora.")
     pane_por = _grid(por_armarse, "POR ARMARSE", "#f0b90b") or _vacio("Nada por armarse cerca del nivel de entrada.")
-    pane_rct = _grid(recientes, "FORMADO", "#848e9c") or _vacio("Ningún ABC ya formado por ahora.")
+    pane_rct = _grid(recientes, "FORMADO", "#9aa4b3") or _vacio("Ningún ABC ya formado por ahora.")
     if formandose:
         tot_f = len(formandose)
         cards_f = "".join(_card_form(f, sym, tf, tend)
@@ -1290,21 +1317,22 @@ def construir_pagina(cat="Populares", force=False):
             + _kpi("fa-solid fa-star", len(recomendadas), "Recomendadas", "#0ecb81", "rec", act == "rec")
             + _kpi("fa-solid fa-crosshairs", len(armados), "Armados", "#0ecb81", "arm", act == "arm")
             + _kpi("fa-solid fa-hourglass-half", len(por_armarse), "Por armarse", "#f0b90b", "por", act == "por")
-            + _kpi("fa-solid fa-seedling", len(formandose), "Formándose", "#2b6cff", "frm", act == "frm")
-            + _kpi("fa-solid fa-circle-check", len(recientes), "Formados", "#848e9c", "rct", act == "rct")
-            + _kpi("fa-solid fa-database", "", "Conclusiones", "#a855f7", "db", False))
+            + _kpi("fa-solid fa-seedling", len(formandose), "Formándose", "#5b91ff", "frm", act == "frm")
+            + _kpi("fa-solid fa-circle-check", len(recientes), "Formados", "#9aa4b3", "rct", act == "rct")
+            + _kpi("fa-solid fa-database", "", "Conclusiones", "#5b91ff", "db", False))
     menu = _menu("setups")
 
     return ("<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
             "<title>ABC Scanner</title>"
             "<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'>"
+            "<link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232b6cff'/><polyline points='6,21 12,12 16,17 22,8 27,14' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>\">"
             "<link rel='preconnect' href='https://fonts.googleapis.com'>"
             "<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>"
-            "<link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap' rel='stylesheet'>"
+            "<link href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap' rel='stylesheet'>"
             "<style>" + _ESTILO_DASH + _EXTRA_CSS + "</style></head><body><div class='app'>"
             "<aside class='sidebar'>"
-            "<div class='brand'><i class='fa-solid fa-wave-square'></i> ABC Scanner</div>"
+            f"<div class='brand'>{_LOGO}</div>"
             f"<nav>{menu}</nav>{_cat_nav(cat)}"
             f"<div class='sfoot'>v4 · 15m · probabilidad calibrada</div></aside>"
             "<main class='main'><header class='topbar'>"

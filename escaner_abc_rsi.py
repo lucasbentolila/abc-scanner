@@ -630,7 +630,7 @@ def _svg_mini(s):
     marks = ""
     for i in range(4):
         marks += (f'<circle cx="{xs[i]}" cy="{yy(pts[i]):.1f}" r="3.5" fill="#2b6cff"/>'
-                  f'<text x="{xs[i]}" y="{yy(pts[i]) - 7:.1f}" fill="#848e9c" font-size="10" text-anchor="middle">{"OABC"[i]}</text>')
+                  f'<text x="{xs[i]}" y="{yy(pts[i]) - 7:.1f}" fill="#9aa4b3" font-size="10" text-anchor="middle">{"OABC"[i]}</text>')
     return (f'<svg viewBox="0 0 {W} {H}" width="100%" style="margin:6px 0">'
             f'<line x1="10" y1="{yy(s["A"]):.1f}" x2="{W - 10}" y2="{yy(s["A"]):.1f}" stroke="#f0b90b" stroke-width="1" stroke-dasharray="4 3"/>'
             f'<line x1="10" y1="{yy(s["stop"]):.1f}" x2="{W - 10}" y2="{yy(s["stop"]):.1f}" stroke="#f6465d" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>'
@@ -666,39 +666,39 @@ body{background:#0b0e11;color:#eaecef;font-family:'Segoe UI',Roboto,Arial,sans-s
 .app{display:flex;min-height:100vh}
 .sidebar{width:224px;background:#1e2329;border-right:1px solid #2b3139;padding:18px 14px;display:flex;flex-direction:column;gap:5px;position:sticky;top:0;height:100vh}
 .brand{font-size:16px;font-weight:700;color:#2b6cff;display:flex;align-items:center;gap:9px;padding:6px 8px 18px}
-.nav{display:flex;align-items:center;gap:11px;color:#848e9c;text-decoration:none;padding:10px 12px;border-radius:9px;font-size:14px;cursor:pointer}
+.nav{display:flex;align-items:center;gap:11px;color:#9aa4b3;text-decoration:none;padding:10px 12px;border-radius:9px;font-size:14px;cursor:pointer}
 .nav i{width:18px;text-align:center}
 .nav:hover{background:#252b33;color:#eaecef}
 .nav.active{background:rgba(75,139,255,.12);color:#2b6cff;font-weight:600}
-.soon{margin-left:auto;font-size:9px;color:#6b7280;background:#2b3139;padding:2px 6px;border-radius:8px}
-.sfoot{margin-top:auto;color:#5f6470;font-size:11px;padding:10px 8px}
+.soon{margin-left:auto;font-size:11px;color:#a3abb8;background:#2b3139;padding:2px 7px;border-radius:8px}
+.sfoot{margin-top:auto;color:#a3abb8;font-size:12px;padding:10px 8px}
 .main{flex:1;padding:22px 26px;max-width:1500px}
 .topbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
 .topbar h1{font-size:22px;margin:0}
-.upd{color:#848e9c;font-size:12px;display:inline-flex;align-items:center;gap:6px;margin-top:5px}
-.tag{color:#848e9c;font-size:12px;background:#1e2329;border:1px solid #2b3139;padding:7px 13px;border-radius:20px}
+.upd{color:#9aa4b3;font-size:12px;display:inline-flex;align-items:center;gap:6px;margin-top:5px}
+.tag{color:#9aa4b3;font-size:12px;background:#1e2329;border:1px solid #2b3139;padding:7px 13px;border-radius:20px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:8px}
 .kpi{background:#1e2329;border:1px solid #2b3139;border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px}
 .kpi-ic{font-size:22px}
 .kpi-val{font-size:24px;font-weight:700;line-height:1}
-.kpi-lbl{color:#848e9c;font-size:12px;margin-top:4px}
+.kpi-lbl{color:#9aa4b3;font-size:12px;margin-top:4px}
 .sect-title{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:#eaecef;margin:26px 0 12px;text-transform:uppercase;letter-spacing:.05em}
 .sect-title i{color:#2b6cff}
-.cnt{background:#2b3139;color:#848e9c;font-size:11px;padding:1px 8px;border-radius:10px;font-weight:600}
+.cnt{background:#2b3139;color:#9aa4b3;font-size:11px;padding:1px 8px;border-radius:10px;font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
 .card{background:#1e2329;border:1px solid #2b3139;border-radius:14px;padding:15px;transition:border-color .15s}
 .card:hover{border-color:#39424f}
 .chead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .sym{font-weight:700;font-size:15px}
 .dir{font-weight:600;font-size:12px}
-.tf{color:#848e9c;font-size:11px;background:#252b33;padding:1px 7px;border-radius:6px}
+.tf{color:#9aa4b3;font-size:11px;background:#252b33;padding:1px 7px;border-radius:6px}
 .badge{margin-left:auto;color:#0b0e11;font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;letter-spacing:.03em}
 .score{margin:8px 0 2px}
-.meta,.lvls{color:#848e9c;font-size:12px;margin-top:7px}
+.meta,.lvls{color:#9aa4b3;font-size:12px;margin-top:7px}
 .lvls b{color:#eaecef}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pill{background:#1e2329;border:1px solid #2b3139;color:#c7ccd6;font-size:12px;padding:7px 12px;border-radius:20px}
-.empty{color:#848e9c;text-align:center;padding:70px 20px}
+.empty{color:#9aa4b3;text-align:center;padding:70px 20px}
 .empty i{font-size:34px;color:#39424f;display:block;margin-bottom:12px}
 @media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.sidebar{display:none}}
 """
@@ -733,7 +733,7 @@ def generar_dashboard(armados, por_armarse, recientes, formandose):
     kpis = (kpi("fa-solid fa-crosshairs", len(armados), "Armados", "#0ecb81")
             + kpi("fa-solid fa-hourglass-half", len(por_armarse), "Por armarse", "#f0b90b")
             + kpi("fa-solid fa-magnifying-glass", len(recientes), "Recientes", "#2b6cff")
-            + kpi("fa-solid fa-seedling", len(formandose), "Formándose", "#848e9c"))
+            + kpi("fa-solid fa-seedling", len(formandose), "Formándose", "#9aa4b3"))
 
     def nav(icono, txt, activo=False, soon=False):
         cls = "nav active" if activo else "nav"

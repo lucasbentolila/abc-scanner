@@ -606,6 +606,27 @@ una línea azul con el precio actual que se mueve en cada refresco (10s de delay
 
 ---
 
+## Auditoría de diseño con Impeccable (02-ago)
+
+Se auditó el frontend con **Impeccable** (`npx impeccable detect http://localhost:8000`),
+un detector open-source de anti-patrones de diseño (59 reglas, corre sin IA, solo Node).
+Se instaló Node.js en S: (con caché y paquetes globales redirigidos a S: para no llenar C:).
+
+Resultado: **53 → 0 anti-patrones**, en pasadas medibles:
+- **Contraste (WCAG AA 4.5:1):** se aclararon los grises apagados (`#848e9c`→`#9aa4b3`,
+  `#5f6470`/`#6b7280`→`#a3abb8`) y el azul de texto (`#2b6cff`→`#5b91ff` en íconos, KPIs,
+  probabilidad, links). Botón: `#2560e0` para que el blanco pase el umbral.
+- **Tamaño mínimo:** todo el texto funcional subido a ≥11px, el body a ≥12px.
+- **Topbar:** de vidrio esmerilado (backdrop-filter) a sólido — el blur arruinaba el contraste.
+- **Tell de IA:** se sacó el violeta (`#a855f7`→azul) y se animó `transform` en vez de `width`.
+- **Tipografía:** Inter (sobreusada) → **IBM Plex Sans** (técnica, con personalidad, gratis).
+
+Aprendizaje: hasta las decisiones "premium" por defecto (Inter, badge de cuadrado
+redondeado) se vuelven genéricas cuando todos las usan. Medir con una herramienta objetiva
+saca a la luz lo que el ojo pasa por alto (sobre todo contraste y legibilidad).
+
+---
+
 ## 11. Pendientes para retomar (17-jul noche → seguir mañana)
 
 Lucas dejó dos frentes abiertos antes de ir a dormir. Estado del proyecto a esta
