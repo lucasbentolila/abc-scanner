@@ -1,6 +1,6 @@
 ===============================================================================
  PROMPT DE MIGRACIÓN — Proyecto "Bot Escáner ABC" de Lucas
- Última actualización: 19-jul-2026
+ Última actualización: 03-ago-2026
 ===============================================================================
  CÓMO USAR ESTE ARCHIVO
  Pegáselo entero a la nueva IA como primer mensaje. Contiene todo lo necesario
@@ -173,21 +173,31 @@ FUNCIONANDO:
   - Pestaña Conclusiones: mide las señales acumuladas con la métrica correcta.
   - Auto-scan cada 30 min mientras el servidor esté abierto.
 
-PENDIENTES:
-  - Frontend: Lucas quiere que sea más dinámico y fluido (paleta ya es estilo
-    BingX/Binance: fondo #0B0E11, paneles #1E2329, verde #0ECB81, rojo #F6465D,
-    acento azul #2B6CFF). Falta: transiciones, quizás precios en vivo.
-  - Probar la hipótesis viva del punto 4 (divergencia sobre escalones).
-  - Lucas todavía no cargó trades reales en Control: cuando haya varios, comparar
-    su resultado real contra la probabilidad estimada.
-  - Migrar a un VPS si quiere que corra 24/7 sin su PC (hoy necesita la máquina
-    prendida).
+  - Frontend auditado con Impeccable: 0 anti-patrones. Tipografía IBM Plex Sans.
+    Sistema de diseño documentado en DESIGN.md.
+  - Repo público y al día en github.com/lucasbentolila/abc-scanner.
+  - Claude Code instalado (v2.1.220, binario en S:\npm-global).
 
-LIMITACIÓN DEL ENTORNO (importante):
-  La IA anterior tuvo el sandbox de ejecución caído durante TODO el proyecto.
-  Nunca pudo correr ni testear código: Lucas ejecutaba todo en su PC y pegaba la
-  salida. Funcionó bien, pero hay que escribir código con cuidado extra porque no
-  se puede compilar antes de entregarlo.
+PENDIENTES:
+  → Ver `ROADMAP.md`. Ahí está todo el futuro del proyecto: fase actual, prioridades
+    y backlog. NO duplicar pendientes en este archivo.
+
+    Regla de la documentación (cada archivo responde UNA pregunta):
+      CLAUDE.md ............ ¿cuáles son las reglas?    (permanente)
+      ROADMAP.md ........... ¿a dónde vamos?            (futuro)
+      PROMPT_MIGRACION.txt . ¿dónde estamos hoy?        (presente — este archivo)
+      BITACORA.md .......... ¿qué pasó y por qué?       (pasado)
+
+ENTORNO DE EJECUCIÓN (actualizado 03-ago-2026):
+  Durante todo el proyecto la IA tuvo el sandbox caído: nunca pudo correr ni testear
+  código, Lucas ejecutaba todo en su PC y pegaba la salida.
+
+  Desde el 03-ago eso se resolvió: **Claude Code corre en la PC de Lucas y SÍ puede
+  ejecutar**. Levanta el servidor, corre `validar_estrategia.py`, ve el resultado y
+  hace commit. Ya no hace falta que Lucas copie y pegue salidas.
+
+  La app de escritorio (Cowork) sigue sin sandbox: sirve para leer y escribir archivos
+  y para decidir, no para ejecutar. El trabajo de código va por Claude Code.
 
 
 ## 9. DECISIONES DE RIESGO DE LUCAS (respetarlas, ya están informadas)
