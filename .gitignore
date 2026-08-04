@@ -14,6 +14,10 @@ signals_log.csv
 # ── Salida generada (se regenera sola) ──────────────────
 dashboard.html
 
+# ── Configuración personal de Claude Code ───────────────
+# settings.local.json: preferencias de la máquina de Lucas, no del proyecto
+.claude/settings.local.json
+
 # ── Sistema operativo / editores ────────────────────────
 .DS_Store
 Thumbs.db
